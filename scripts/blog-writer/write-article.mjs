@@ -8,7 +8,10 @@
 //
 // Keyword: each article aims at one search phrase from blog-content/keywords.md,
 // the first one no article has used yet (with a queued topic, the unused one
-// that fits it best). Once every keyword is used, they come round again.
+// that fits it best). Once every keyword is used, Claude picks a fresh topic
+// and search phrase itself, never one an earlier article already targets
+// (going back round the list made every article repeat its first phrase,
+// and two articles on one phrase compete with each other on Google).
 //
 // Picture: cover-image.mjs draws a cover in the style of
 // blog-content/image-style.md when OPENAI_API_KEY is set.
@@ -87,18 +90,21 @@ const keywordList = (await readText(KEYWORDS_FILE)).split("\n")
   .filter((l) => l && !l.startsWith("#"));
 const usedKeywords = new Set(articles.map((a) => a.keyword?.toLowerCase()).filter(Boolean));
 const unusedKeywords = keywordList.filter((k) => !usedKeywords.has(k.toLowerCase()));
-const openKeywords = unusedKeywords.length ? unusedKeywords : keywordList;
+const openKeywords = unusedKeywords;
 const keywordLines = openKeywords.map((k) => `- ${k}`).join("\n");
+const avoidUsed = usedKeywords.size
+  ? `\n\nDon't target any of these phrases; earlier articles already aim at them:\n${[...usedKeywords].map((k) => `- ${k}`).join("\n")}`
+  : "";
 
 let ask;
 if (topic && openKeywords.length) {
   ask = `Write the article for this topic: ${topic}\n\nPick the target keyword from this list that fits the topic best:\n${keywordLines}`;
 } else if (topic) {
-  ask = `Write the article for this topic: ${topic}\n\nUse the search phrase a reader would type to find it as the target keyword.`;
+  ask = `Write the article for this topic: ${topic}\n\nUse the search phrase a reader would type to find it as the target keyword.${avoidUsed}`;
 } else if (openKeywords.length) {
   ask = `Target keyword: ${openKeywords[0]}\n\nChoose a topic built around that keyword that no existing article covers, then write the article.`;
 } else {
-  ask = "Choose a new topic that this site's readers search for and that no existing article covers, use the search phrase a reader would type to find it as the target keyword, then write the article.";
+  ask = `Choose a new topic that this site's readers search for and that no existing article covers, use the search phrase a reader would type to find it as the target keyword, then write the article.${avoidUsed}`;
 }
 
 const client = new Anthropic();
@@ -144,7 +150,7 @@ if (!process.env.TOPIC?.trim() && queuedIndex >= 0) {
 }
 
 const words = out.content_html.replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length;
-if (keywordList.length && !keywordList.some((k) => k.toLowerCase() === out.keyword.toLowerCase())) {
+if (openKeywords.length && !keywordList.some((k) => k.toLowerCase() === out.keyword.toLowerCase())) {
   console.error(`Warning: keyword "${out.keyword}" isn't in ${KEYWORDS_FILE}`);
 }
 console.error(`Wrote "${article.title}" for "${out.keyword}" (${words} words, ${response.usage.output_tokens} output tokens)`);
