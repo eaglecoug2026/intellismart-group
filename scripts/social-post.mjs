@@ -58,6 +58,25 @@ const imageUrl = `${SITE_URL}/blog-images/${slug}.jpg?v=${Date.now()}`;
 
 // Returns { facebook, instagram }. Instagram captions carry no link, because
 // Instagram does not make links in a caption clickable.
+// On 12/2/2026 Claude's caption came back with "#fin').automation" in the
+// hashtag line and it went out on Instagram as is. Keep only clean hashtags
+// (# plus lowercase letters and digits); drop the line if none are left.
+function cleanHashtags(caption) {
+  return caption
+    .split("\n")
+    .map((line) => {
+      if (!line.trim().startsWith("#")) return line;
+      const tags = line
+        .split(/\s+/)
+        .map((tag) => tag.trim().toLowerCase())
+        .filter((tag) => /^#[a-z0-9]+$/.test(tag));
+      return tags.length ? tags.join(" ") : null;
+    })
+    .filter((line) => line !== null)
+    .join("\n")
+    .trimEnd();
+}
+
 async function writeCaptions() {
   const plain = {
     facebook: `${article.excerpt}\n\n${articleUrl}`,
@@ -122,6 +141,7 @@ async function writeCaptions() {
     const json = text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1);
     const captions = JSON.parse(json);
     if (!captions.facebook || !captions.instagram) throw new Error("a caption came back empty");
+    captions.instagram = cleanHashtags(captions.instagram);
     return captions;
   } catch (error) {
     console.error(`Claude could not write the caption (${error.message}), using the article's own summary`);
