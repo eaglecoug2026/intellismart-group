@@ -3,7 +3,7 @@
 # that fits it best). Add, remove or reorder lines any time.
 # Only add phrases no existing article covers: two articles on the same
 # phrase compete with each other on Google.
-business automation Las Vegas
+business automation Phoenix
 AI phone answering for business
 automated lead follow-up
 HubSpot workflow automation

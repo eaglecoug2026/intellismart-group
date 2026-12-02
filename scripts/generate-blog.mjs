@@ -1,5 +1,6 @@
 // Builds the blog from the articles saved in blog-content/articles/:
-//   /blog/, /blog/<slug>/, the legacy blog.html redirect and /sitemap.xml
+//   /blog/, /blog/<slug>/, redirects for moved articles, the legacy blog.html
+//   redirect and /sitemap.xml
 // Run by .github/workflows/write-blog-article.yml after each new article.
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 
@@ -187,6 +188,35 @@ function legacyBlogRedirect() {
 `;
 }
 
+// Articles that moved to a new slug (old slug -> new slug). Each run writes a
+// small page at the old address that sends visitors and search engines to the
+// new one. These pages are not listed on the blog index or in the sitemap.
+const REDIRECTS = {
+  "business-automation-las-vegas-where-to-start": "business-automation-phoenix-where-to-start",
+  "business-automation-las-vegas-24-7-operations": "business-automation-phoenix-24-7-operations",
+  "business-automation-las-vegas-convention-spikes": "business-automation-phoenix-seasonal-peaks",
+};
+
+function movedArticleRedirect(newSlug) {
+  const path = `/blog/${newSlug}/`;
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Page moved | ${SITE_NAME}</title>
+  <meta name="robots" content="noindex, follow">
+  <meta http-equiv="refresh" content="0; url=${path}">
+  <link rel="canonical" href="${SITE_URL}${path}">
+  <script>location.replace(${JSON.stringify(path)});</script>
+</head>
+<body>
+  <p>This article has moved to <a href="${path}">${SITE_URL}${path}</a>.</p>
+</body>
+</html>
+`;
+}
+
 function sitemap(articles) {
   const articleUrls = articles.map((article) => `  <url>
     <loc>${SITE_URL}/blog/${article.slug}/</loc>
@@ -260,4 +290,17 @@ for (const article of articles) {
   await writeFile(`blog/${article.slug}/index.html`, articlePage(article));
 }
 
-console.log(`Generated ${articles.length} blog article pages.`);
+const slugs = new Set(articles.map((article) => article.slug));
+let redirects = 0;
+for (const [oldSlug, newSlug] of Object.entries(REDIRECTS)) {
+  if (slugs.has(oldSlug)) {
+    console.warn(`Skipped redirect for ${oldSlug}: an article uses that slug again.`);
+    continue;
+  }
+  if (!slugs.has(newSlug)) throw new Error(`Redirect target ${newSlug} has no article.`);
+  await mkdir(`blog/${oldSlug}`, { recursive: true });
+  await writeFile(`blog/${oldSlug}/index.html`, movedArticleRedirect(newSlug));
+  redirects += 1;
+}
+
+console.log(`Generated ${articles.length} blog article pages and ${redirects} redirects.`);

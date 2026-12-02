@@ -52,7 +52,7 @@
 <p>Validation rules should block obvious bad entries without making legitimate work impossible. For example, requiring a properly formatted email address and restricting new vendor creation to authorized roles is sensible. Blocking every record with a similar name can create a different problem, especially for franchises, common surnames, or subsidiaries.</p>
 <p>The goal is not to eliminate human judgment. It is to make the correct action easier than creating another record.</p>
 <h3>Standardize the fields people use to match records</h3>
-<p>Duplicate detection performs poorly when source data is inconsistent. “Las Vegas,” “Las Vegas, NV,” and “LV” may all represent the same city. “ABC Company” and “A.B.C. Co.” may be the same business. Phone numbers, addresses, company suffixes, and capitalization should be normalized before matching rules evaluate them.</p>
+<p>Duplicate detection performs poorly when source data is inconsistent. “Phoenix,” “Phoenix, AZ,” and “PHX” may all represent the same city. “ABC Company” and “A.B.C. Co.” may be the same business. Phone numbers, addresses, company suffixes, and capitalization should be normalized before matching rules evaluate them.</p>
 <p>Create conventions that match how your business operates. Decide whether account names use legal entities, trade names, or parent-child account structures. Set a standard for addresses and phone numbers. Use picklists for values such as industry, state, account type, and customer status when free-form text adds no business value.</p>
 <p>This is not data bureaucracy. Standardized fields make automation safer, reporting more useful, and downstream integrations less fragile.</p>
 <h2>Build integrations that match before they create</h2>
