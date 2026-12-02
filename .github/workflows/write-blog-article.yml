@@ -9,7 +9,13 @@ name: Write a new blog article
 # it to publish, close it to drop it. A failed run emails the repo owner.
 on:
   schedule:
-    - cron: "0 15 */2 * *"
+    # GitHub starts scheduled runs hours late and sometimes skips them (12/1/2026
+    # never ran on any of the three sites). So the timer checks three times a
+    # day, off the busy top of the hour, and the "due" job below only lets an
+    # article through when none was published today or yesterday (UTC). Net
+    # effect: still one article every two days, and a skipped check is made up
+    # by the next one. Running it by hand always writes an article.
+    - cron: "23 15,18,21 * * *"
   workflow_dispatch:
     inputs:
       topic:
@@ -30,7 +36,33 @@ env:
   REVIEW_FIRST: "false"
 
 jobs:
+  due:
+    runs-on: ubuntu-latest
+    outputs:
+      go: ${{ steps.check.outputs.go }}
+    steps:
+      - name: Is an article due?
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${{ github.event_name }}" != "schedule" ]; then
+            echo "Started by hand: write one."
+            echo "go=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          last=$(gh api "repos/${{ github.repository }}/commits?path=blog-content/articles&per_page=30" -q '[.[] | select(.commit.message | startswith("Publish blog article"))][0].commit.committer.date // ""')
+          echo "Last article published: ${last:-none found}"
+          if [ -z "$last" ] || [[ "$(date -u -d "$last" +%F)" < "$(date -u -d yesterday +%F)" ]]; then
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Not due yet (one was published today or yesterday)."
+            echo "go=false" >> "$GITHUB_OUTPUT"
+          fi
+
   write:
+    needs: due
+    if: needs.due.outputs.go == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
