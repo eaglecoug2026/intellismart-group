@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://intellismartgroup.com/sitemap.xml
+Sitemap: https://solideohq.com/sitemap.xml

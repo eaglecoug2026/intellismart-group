@@ -126,7 +126,7 @@ jobs:
       - name: Post the article to Facebook and Instagram
         if: steps.publish.outputs.published == 'true'
         env:
-          SITE_URL: https://intellismartgroup.com
+          SITE_URL: https://solideohq.com
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}

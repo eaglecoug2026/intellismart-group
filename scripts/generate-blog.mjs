@@ -4,8 +4,8 @@
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 
 const ARTICLES_DIR = "blog-content/articles";
-const SITE_URL = "https://intellismartgroup.com";
-const SITE_NAME = "Intellismart Group";
+const SITE_URL = "https://solideohq.com";
+const SITE_NAME = "Soli Deo";
 
 function escapeHtml(value = "") {
   return String(value)
@@ -32,7 +32,7 @@ function layout({ title, description, canonical, body, image, ogType = "website"
   <meta property="og:description" content="${escapeHtml(description)}">
   <meta property="og:type" content="${ogType}">
   <meta property="og:url" content="${canonical}">
-  <meta property="og:image" content="${image || `${SITE_URL}/images/intellismart-og.png`}">
+  <meta property="og:image" content="${image || `${SITE_URL}/images/solideo-og.png`}">
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css?v=20261111-assessment">
   ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>` : ""}
@@ -43,7 +43,7 @@ function layout({ title, description, canonical, body, image, ogType = "website"
     <a class="back" href="/">Back to Home</a>
   </nav>
 ${body}
-  <footer>© ${SITE_NAME}</footer>
+  <footer>© Intellismart Group LLC dba ${SITE_NAME}</footer>
 </body>
 </html>
 `;
@@ -62,7 +62,7 @@ function blogIndex(articles) {
 
   return layout({
     title: `Automation Blog | ${SITE_NAME}`,
-    description: "Practical guidance from Intellismart Group on AI readiness, automation, and putting AI to work in your business.",
+    description: "Practical guidance from Soli Deo on AI readiness, automation, and putting AI to work in your business.",
     canonical: `${SITE_URL}/blog/`,
     body: `
   <main class="blog-main">
