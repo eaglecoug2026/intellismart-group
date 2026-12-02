@@ -1,6 +1,6 @@
-# Intellismart Group Website
+# Soli Deo Website
 
-Static marketing site for `intellismartgroup.com`, adapted from the previous AI automation site design.
+Static marketing site for `solideohq.com`, adapted from the previous AI automation site design.
 
 ## Files
 

@@ -3,21 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Playing Nice With NetSuite's API in Production</title>
+  <title>Playing Nice With NetSuite's API in Production | Soli Deo</title>
   <meta name="description" content="Playing nice with NetSuite's API means respecting limits, data ownership, and failures. Build integrations that keep finance and operations moving well.">
-  <link rel="canonical" href="https://intellismartgroup.com/blog/playing-nice-with-netsuites-api-production/">
-  <meta property="og:title" content="Playing Nice With NetSuite's API in Production">
+  <link rel="canonical" href="https://solideohq.com/blog/playing-nice-with-netsuites-api-production/">
+  <meta property="og:title" content="Playing Nice With NetSuite's API in Production | Soli Deo">
   <meta property="og:description" content="Playing nice with NetSuite's API means respecting limits, data ownership, and failures. Build integrations that keep finance and operations moving well.">
   <meta property="og:type" content="article">
-  <meta property="og:url" content="https://intellismartgroup.com/blog/playing-nice-with-netsuites-api-production/">
-  <meta property="og:image" content="https://intellismartgroup.com/blog-images/a7de70701cc33a5a.webp">
+  <meta property="og:url" content="https://solideohq.com/blog/playing-nice-with-netsuites-api-production/">
+  <meta property="og:image" content="https://solideohq.com/blog-images/a7de70701cc33a5a.webp">
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css?v=20261111-assessment">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Playing Nice With NetSuite's API in Production","description":"Playing nice with NetSuite's API means respecting limits, data ownership, and failures. Build integrations that keep finance and operations moving well.","datePublished":"2026-08-18T01:36:26.043+00:00","image":"https://intellismartgroup.com/blog-images/a7de70701cc33a5a.webp","url":"https://intellismartgroup.com/blog/playing-nice-with-netsuites-api-production/","publisher":{"@type":"Organization","name":"Intellismart Group"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Playing Nice With NetSuite's API in Production","description":"Playing nice with NetSuite's API means respecting limits, data ownership, and failures. Build integrations that keep finance and operations moving well.","datePublished":"2026-08-18T01:36:26.043+00:00","image":"https://solideohq.com/blog-images/a7de70701cc33a5a.webp","url":"https://solideohq.com/blog/playing-nice-with-netsuites-api-production/","publisher":{"@type":"Organization","name":"Soli Deo"}}</script>
 </head>
 <body>
   <nav class="nav blog-nav">
-    <a class="logo" href="/">Intellismart Group</a>
+    <a class="logo" href="/">Soli Deo</a>
     <a class="back" href="/">Back to Home</a>
   </nav>
 
@@ -29,7 +29,7 @@
         <h1 itemprop="headline">Playing Nice With NetSuite's API in Production</h1>
         <p itemprop="description">Playing nice with NetSuite's API means respecting limits, data ownership, and failures. Build integrations that keep finance and operations moving well.</p>
       </header>
-      <img class="blog-article-image" src="https://intellismartgroup.com/blog-images/a7de70701cc33a5a.webp" alt="Playing Nice With NetSuite's API in Production" itemprop="image">
+      <img class="blog-article-image" src="https://solideohq.com/blog-images/a7de70701cc33a5a.webp" alt="Playing Nice With NetSuite's API in Production" itemprop="image">
       <div class="blog-article-content" itemprop="articleBody">
 <p>A NetSuite integration usually looks fine right up until it creates duplicate invoices, misses inventory updates during a month-end rush, or silently stops moving orders. The difference between a useful connection and an operational liability is playing nice with NetSuite's API from the start.</p>
 <p>For finance and operations teams, this is not an abstract engineering concern. NetSuite is often the financial system of record. A bad integration can create reconciliation work, delay fulfillment, distort reporting, and leave your team wondering which system has the correct answer. The goal is not to make more API calls. It is to build a dependable process that respects how NetSuite works and gives people clear visibility when something needs attention.</p>
@@ -68,7 +68,7 @@
 <p>A production integration needs more than a success message. It needs monitoring that tells the right person when business results are at risk.</p>
 <p>Track transaction counts, failure counts, processing time, queue depth, and exceptions by type. Send alerts based on meaningful conditions, such as no orders syncing for two hours during business hours or five payment updates failing consecutively. A notification for every minor retry creates alert fatigue. A notification when a process is actually blocked creates accountability.</p>
 <p>The best monitoring also gives an operator enough context to act: the record type, external ID, NetSuite ID if one exists, error message, attempted action, and recommended next step. “Error 500” is not an operational alert. “Invoice 18492 could not post because the customer is on credit hold” is.</p>
-<p>Intellismart Group builds this level of visibility into production automation because a workflow is not finished when it first runs. It is finished when the people responsible for the process can trust it, recover it, and explain it.</p>
+<p>Soli Deo builds this level of visibility into production automation because a workflow is not finished when it first runs. It is finished when the people responsible for the process can trust it, recover it, and explain it.</p>
 <h2>Common Questions About NetSuite API Integrations</h2>
 <h3>Should every change sync in real time?</h3>
 <p>No. Real-time updates make sense for time-sensitive events such as order intake, inventory availability, payment status, or customer-facing fulfillment updates. Daily or scheduled syncs may be better for reporting data, low-priority enrichment, and large historical updates. Real time costs more to build and monitor, so use it where the business case supports it.</p>
@@ -86,6 +86,6 @@
       </aside>
     </article>
   </main>
-  <footer>© Intellismart Group</footer>
+  <footer>© Intellismart Group LLC dba Soli Deo</footer>
 </body>
 </html>

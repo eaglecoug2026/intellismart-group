@@ -12,7 +12,7 @@
 // Instagram.
 //
 // What it needs in the environment:
-//   SITE_URL           the live site, e.g. https://intellismartgroup.com
+//   SITE_URL           the live site, e.g. https://solideohq.com
 //   FB_PAGE_ID         the Facebook Page's id
 //   FB_PAGE_TOKEN      a Page access token carrying pages_manage_posts,
 //                      instagram_basic and instagram_content_publish

@@ -38,7 +38,7 @@ const ARTICLE_RULES = `Article rules:
 - Don't repeat or closely overlap any existing article listed below.`;
 
 const KEYWORD_RULES = `Target keyword rules:
-- Use the target keyword in the title, in the first paragraph, in at least one h2, and in the excerpt: word for word, or with a small connecting word added so it reads as normal English (for example "business automation in Las Vegas").
+- Use the target keyword in the title, in the first paragraph, in at least one h2, and in the excerpt: word for word, or with a small connecting word added so it reads as normal English (for example "business automation in Phoenix").
 - Use it a few more times in the body where it reads naturally. Never stuff it or bend a sentence around it; close variations are fine.`;
 
 const Article = z.object({

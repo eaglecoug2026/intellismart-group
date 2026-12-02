@@ -28,7 +28,7 @@ jobs:
 
       - name: Post the article
         env:
-          SITE_URL: https://intellismartgroup.com
+          SITE_URL: https://solideohq.com
           FB_PAGE_ID: ${{ inputs.post_for_real && secrets.FB_PAGE_ID || '' }}
           FB_PAGE_TOKEN: ${{ inputs.post_for_real && secrets.FB_PAGE_TOKEN || '' }}
           IG_USER_ID: ${{ inputs.post_for_real && secrets.IG_USER_ID || '' }}

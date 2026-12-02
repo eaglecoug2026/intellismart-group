@@ -1,11 +1,12 @@
 // Builds the blog from the articles saved in blog-content/articles/:
-//   /blog/, /blog/<slug>/, the legacy blog.html redirect and /sitemap.xml
+//   /blog/, /blog/<slug>/, redirects for moved articles, the legacy blog.html
+//   redirect and /sitemap.xml
 // Run by .github/workflows/write-blog-article.yml after each new article.
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 
 const ARTICLES_DIR = "blog-content/articles";
-const SITE_URL = "https://intellismartgroup.com";
-const SITE_NAME = "Intellismart Group";
+const SITE_URL = "https://solideohq.com";
+const SITE_NAME = "Soli Deo";
 
 function escapeHtml(value = "") {
   return String(value)
@@ -32,7 +33,7 @@ function layout({ title, description, canonical, body, image, ogType = "website"
   <meta property="og:description" content="${escapeHtml(description)}">
   <meta property="og:type" content="${ogType}">
   <meta property="og:url" content="${canonical}">
-  <meta property="og:image" content="${image || `${SITE_URL}/images/intellismart-og.png`}">
+  <meta property="og:image" content="${image || `${SITE_URL}/images/solideo-og.png`}">
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css?v=20261111-assessment">
   ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>` : ""}
@@ -43,7 +44,7 @@ function layout({ title, description, canonical, body, image, ogType = "website"
     <a class="back" href="/">Back to Home</a>
   </nav>
 ${body}
-  <footer>© ${SITE_NAME}</footer>
+  <footer>© Intellismart Group LLC dba ${SITE_NAME}</footer>
 </body>
 </html>
 `;
@@ -62,7 +63,7 @@ function blogIndex(articles) {
 
   return layout({
     title: `Automation Blog | ${SITE_NAME}`,
-    description: "Practical guidance from Intellismart Group on AI readiness, automation, and putting AI to work in your business.",
+    description: "Practical guidance from Soli Deo on AI readiness, automation, and putting AI to work in your business.",
     canonical: `${SITE_URL}/blog/`,
     body: `
   <main class="blog-main">
@@ -187,6 +188,35 @@ function legacyBlogRedirect() {
 `;
 }
 
+// Articles that moved to a new slug (old slug -> new slug). Each run writes a
+// small page at the old address that sends visitors and search engines to the
+// new one. These pages are not listed on the blog index or in the sitemap.
+const REDIRECTS = {
+  "business-automation-las-vegas-where-to-start": "business-automation-phoenix-where-to-start",
+  "business-automation-las-vegas-24-7-operations": "business-automation-phoenix-24-7-operations",
+  "business-automation-las-vegas-convention-spikes": "business-automation-phoenix-seasonal-peaks",
+};
+
+function movedArticleRedirect(newSlug) {
+  const path = `/blog/${newSlug}/`;
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Page moved | ${SITE_NAME}</title>
+  <meta name="robots" content="noindex, follow">
+  <meta http-equiv="refresh" content="0; url=${path}">
+  <link rel="canonical" href="${SITE_URL}${path}">
+  <script>location.replace(${JSON.stringify(path)});</script>
+</head>
+<body>
+  <p>This article has moved to <a href="${path}">${SITE_URL}${path}</a>.</p>
+</body>
+</html>
+`;
+}
+
 function sitemap(articles) {
   const articleUrls = articles.map((article) => `  <url>
     <loc>${SITE_URL}/blog/${article.slug}/</loc>
@@ -260,4 +290,17 @@ for (const article of articles) {
   await writeFile(`blog/${article.slug}/index.html`, articlePage(article));
 }
 
-console.log(`Generated ${articles.length} blog article pages.`);
+const slugs = new Set(articles.map((article) => article.slug));
+let redirects = 0;
+for (const [oldSlug, newSlug] of Object.entries(REDIRECTS)) {
+  if (slugs.has(oldSlug)) {
+    console.warn(`Skipped redirect for ${oldSlug}: an article uses that slug again.`);
+    continue;
+  }
+  if (!slugs.has(newSlug)) throw new Error(`Redirect target ${newSlug} has no article.`);
+  await mkdir(`blog/${oldSlug}`, { recursive: true });
+  await writeFile(`blog/${oldSlug}/index.html`, movedArticleRedirect(newSlug));
+  redirects += 1;
+}
+
+console.log(`Generated ${articles.length} blog article pages and ${redirects} redirects.`);
