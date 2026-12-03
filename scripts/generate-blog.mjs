@@ -125,6 +125,25 @@ function articleTitle(article) {
   return withSite.length <= 60 ? withSite : article.title;
 }
 
+// Staffing articles (moved over from intellismartstaffing.com, "section":
+// "staffing" in their JSON) end with the staffing search box; every other
+// article ends with the free automation assessment.
+function articleCta(article) {
+  if (article.section === "staffing") {
+    return `<aside class="blog-cta">
+        <h2>Need to fill a role?</h2>
+        <p>Tell us the role, the coverage window and your company size. We'll follow up with the best next step for building your shortlist of vetted remote candidates.</p>
+        <a class="blog-cta-button" href="/staffing/#contact">Start a search</a>
+      </aside>`;
+  }
+  return `<aside class="blog-cta">
+        <h2>See what automation could save your business</h2>
+        <p>Request a free Business Automation Opportunity Assessment. Tell us about one process and we'll send you your top three automation opportunities, the hours and costs they could save, and a recommended approach with a preliminary cost range.</p>
+        <a class="blog-cta-button" href="/?from=${encodeURIComponent(`blog/${article.slug}`)}#assessment">Request your free assessment</a>
+        ${serviceLink(article)}
+      </aside>`;
+}
+
 function articlePage(article) {
   const canonical = `${SITE_URL}/blog/${article.slug}/`;
   return layout({
@@ -146,12 +165,7 @@ function articlePage(article) {
       <div class="blog-article-content" itemprop="articleBody">
 ${article.content || ""}
       </div>
-      <aside class="blog-cta">
-        <h2>See what automation could save your business</h2>
-        <p>Request a free Business Automation Opportunity Assessment. Tell us about one process and we'll send you your top three automation opportunities, the hours and costs they could save, and a recommended approach with a preliminary cost range.</p>
-        <a class="blog-cta-button" href="/?from=${encodeURIComponent(`blog/${article.slug}`)}#assessment">Request your free assessment</a>
-        ${serviceLink(article)}
-      </aside>
+      ${articleCta(article)}
     </article>
   </main>`,
     jsonLd: {
@@ -252,6 +266,11 @@ function sitemap(articles) {
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>${SITE_URL}/staffing/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <priority>0.9</priority>
+  </url>
+  <url>
     <loc>${SITE_URL}/demos/</loc>
     <lastmod>2026-11-12</lastmod>
     <priority>0.8</priority>
@@ -301,6 +320,24 @@ for (const [oldSlug, newSlug] of Object.entries(REDIRECTS)) {
   await mkdir(`blog/${oldSlug}`, { recursive: true });
   await writeFile(`blog/${oldSlug}/index.html`, movedArticleRedirect(newSlug));
   redirects += 1;
+}
+
+// The staffing page lists the ten newest staffing articles between its
+// STAFFING-READING markers, so new staffing articles show up there too.
+const STAFFING_PAGE = "staffing/index.html";
+const staffingPage = await readFile(STAFFING_PAGE, "utf8").catch(() => null);
+if (staffingPage) {
+  const start = "<!-- STAFFING-READING:START -->";
+  const end = "<!-- STAFFING-READING:END -->";
+  const list = articles
+    .filter((article) => article.section === "staffing")
+    .slice(0, 10)
+    .map((article) => `          <li><a href="/blog/${article.slug}/">${escapeHtml(article.title)}</a></li>`)
+    .join("\n");
+  const a = staffingPage.indexOf(start);
+  const b = staffingPage.indexOf(end);
+  if (a === -1 || b === -1) throw new Error(`${STAFFING_PAGE} is missing its STAFFING-READING markers.`);
+  await writeFile(STAFFING_PAGE, `${staffingPage.slice(0, a + start.length)}\n${list}\n${staffingPage.slice(b)}`);
 }
 
 console.log(`Generated ${articles.length} blog article pages and ${redirects} redirects.`);
