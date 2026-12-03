@@ -90,7 +90,9 @@ async function writeCaptions() {
 
   let brief = "";
   try {
-    brief = (await readFile(BRIEF_FILE, "utf8")).slice(0, 2000);
+    // Staffing articles are captioned in the staffing voice.
+    const briefFile = article.section ? `blog-content/${article.section}/brief.md` : BRIEF_FILE;
+    brief = (await readFile(briefFile, "utf8")).slice(0, 2000);
   } catch (error) {
     if (error.code !== "ENOENT") throw error;
   }

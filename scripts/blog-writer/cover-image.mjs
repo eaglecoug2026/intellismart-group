@@ -10,7 +10,7 @@ const IMAGE_MODEL = "gpt-image-2";
 // Returns the site path of the saved picture ("/blog-images/<slug>.webp"), or
 // null when there's no OPENAI_API_KEY or the picture couldn't be made. A
 // missing picture never stops the article.
-export async function makeCover(slug, scene) {
+export async function makeCover(slug, scene, styleFile = STYLE_FILE) {
   if (!process.env.OPENAI_API_KEY) {
     console.error("No OPENAI_API_KEY, so no cover picture");
     return null;
@@ -18,7 +18,7 @@ export async function makeCover(slug, scene) {
 
   let style = "";
   try {
-    style = (await readFile(STYLE_FILE, "utf8")).trim();
+    style = (await readFile(styleFile, "utf8")).trim();
   } catch (error) {
     if (error.code !== "ENOENT") throw error;
   }

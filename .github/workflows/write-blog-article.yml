@@ -97,7 +97,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A blog-content blog blog-images sitemap.xml
+          git add -A blog-content blog blog-images sitemap.xml staffing
           [ -f blog.html ] && git add blog.html
           if [ "$REVIEW_FIRST" = "true" ]; then
             git checkout -b "blog/$SLUG"

@@ -1,0 +1,1 @@
+Soft watercolor illustration with loose brush strokes and warm pastel washes (peach, teal, sky blue, sand). Friendly, diverse professionals working together at a desk with laptops, headsets, papers and coffee, often with a faint world map, connecting dotted lines or small video-call portraits floating in the background. Light, optimistic, global-team mood. Wide 3:2 frame.

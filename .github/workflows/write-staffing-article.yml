@@ -1,0 +1,136 @@
+name: Write a new staffing article
+
+# The staffing half of the blog (moved over from intellismartstaffing.com on
+# 12/2/2026). Same writer as "Write a new blog article", run with
+# SECTION=staffing: brief, keywords and picture style come from
+# blog-content/staffing/, and the article is tagged "section": "staffing" so it
+# ends with the staffing search box. Same timer rule: one staffing article every
+# two days. Shares the concurrency group with the other writer so the two never
+# push at the same time.
+on:
+  schedule:
+    # GitHub starts scheduled runs hours late and sometimes skips them (12/1/2026
+    # never ran on any of the three sites). So the timer checks three times a
+    # day, off the busy top of the hour, and the "due" job below only lets an
+    # article through when none was published today or yesterday (UTC). Net
+    # effect: still one article every two days, and a skipped check is made up
+    # by the next one. Running it by hand always writes an article.
+    - cron: "53 15,18,21 * * *"
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "Topic to write about (blank = next in topics.md, or Claude picks)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  pull-requests: write
+  pages: write
+
+concurrency:
+  group: write-blog-article
+  cancel-in-progress: false
+
+env:
+  REVIEW_FIRST: "false"
+
+jobs:
+  due:
+    runs-on: ubuntu-latest
+    outputs:
+      go: ${{ steps.check.outputs.go }}
+    steps:
+      - name: Is an article due?
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${{ github.event_name }}" != "schedule" ]; then
+            echo "Started by hand: write one."
+            echo "go=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          last=$(gh api "repos/${{ github.repository }}/commits?path=blog-content/articles&per_page=30" -q '[.[] | select(.commit.message | startswith("Publish staffing article"))][0].commit.committer.date // ""')
+          echo "Last article published: ${last:-none found}"
+          if [ -z "$last" ] || [[ "$(date -u -d "$last" +%F)" < "$(date -u -d yesterday +%F)" ]]; then
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Not due yet (one was published today or yesterday)."
+            echo "go=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  write:
+    needs: due
+    if: needs.due.outputs.go == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install the writer
+        run: npm ci --prefix scripts/blog-writer
+
+      - name: Write the article
+        id: write
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          TOPIC: ${{ inputs.topic }}
+          SECTION: staffing
+        run: node scripts/blog-writer/write-article.mjs >> "$GITHUB_OUTPUT"
+
+      - name: Rebuild the blog pages
+        run: node scripts/generate-blog.mjs
+
+      - name: Make jpg covers for social
+        run: sh scripts/make-social-jpgs.sh
+
+      - name: Publish or open for review
+        id: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SLUG: ${{ steps.write.outputs.slug }}
+          TITLE: ${{ steps.write.outputs.title }}
+          WORDS: ${{ steps.write.outputs.words }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A blog-content blog blog-images sitemap.xml staffing
+          [ -f blog.html ] && git add blog.html
+          if [ "$REVIEW_FIRST" = "true" ]; then
+            git checkout -b "staffing/$SLUG"
+            git commit -m "New staffing article: $TITLE"
+            git push -u origin "staffing/$SLUG"
+            gh pr create --base main --head "staffing/$SLUG" \
+              --title "New staffing article: $TITLE" \
+              --body "Claude wrote a new article ($WORDS words): **$TITLE**
+
+          Read it in \`blog-content/articles/$SLUG.json\` or the built page \`blog/$SLUG/index.html\`.
+
+          Merge to publish it on the site. Close to drop it."
+            echo "published=false" >> "$GITHUB_OUTPUT"
+          else
+            git commit -m "Publish staffing article: $TITLE"
+            git push
+            echo "published=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Rebuild GitHub Pages
+        if: steps.publish.outputs.published == 'true' && hashFiles('CNAME') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds"
+
+      - name: Post the article to Facebook and Instagram
+        if: steps.publish.outputs.published == 'true'
+        env:
+          SITE_URL: https://solideohq.com
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SLUG: ${{ steps.write.outputs.slug }}
+        run: node scripts/social-post.mjs "$SLUG"
