@@ -114,6 +114,9 @@ jobs:
             echo "published=false" >> "$GITHUB_OUTPUT"
           else
             git commit -m "Publish staffing article: $TITLE"
+            # main may have moved while the article was being written (another
+            # change merged): put this commit on top of it, then push.
+            git pull --rebase origin main
             git push
             echo "published=true" >> "$GITHUB_OUTPUT"
           fi
