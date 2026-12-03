@@ -25,10 +25,16 @@ import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { makeCover } from "./cover-image.mjs";
 
 const ARTICLES_DIR = "blog-content/articles";
-const BRIEF_FILE = "blog-content/brief.md";
-const IMAGE_STYLE_FILE = "blog-content/image-style.md";
-const TOPICS_FILE = "blog-content/topics.md";
-const KEYWORDS_FILE = "blog-content/keywords.md";
+// SECTION=staffing writes a staffing article: brief, picture style, topics and
+// keywords come from blog-content/staffing/, and the article is tagged
+// "section": "staffing" so its page ends with the staffing search box.
+// No SECTION = the automation articles from blog-content/ as before.
+const SECTION = (process.env.SECTION || "").trim();
+const CONTENT_DIR = SECTION ? `blog-content/${SECTION}` : "blog-content";
+const BRIEF_FILE = `${CONTENT_DIR}/brief.md`;
+const IMAGE_STYLE_FILE = `${CONTENT_DIR}/image-style.md`;
+const TOPICS_FILE = `${CONTENT_DIR}/topics.md`;
+const KEYWORDS_FILE = `${CONTENT_DIR}/keywords.md`;
 
 const ARTICLE_RULES = `Article rules:
 - 1,200 to 1,800 words, organized with h2 and h3 headings.
@@ -133,11 +139,12 @@ const article = {
   excerpt: out.excerpt,
   date: now.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "America/Los_Angeles" }),
   isoDate: now.toISOString(),
-  image: await makeCover(slug, out.image_scene),
+  image: await makeCover(slug, out.image_scene, IMAGE_STYLE_FILE),
   content: out.content_html,
   topic: out.topic,
   keyword: out.keyword,
   source: "writer",
+  ...(SECTION ? { section: SECTION } : {}),
 };
 
 await writeFile(`${ARTICLES_DIR}/${slug}.json`, `${JSON.stringify(article, null, 2)}\n`);
