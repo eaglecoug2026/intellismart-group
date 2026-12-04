@@ -37,8 +37,13 @@
   </url>
   <url>
     <loc>https://solideohq.com/blog/</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://solideohq.com/blog/vendor-onboarding-automation-guide/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://solideohq.com/blog/hire-property-management-virtual-assistant/</loc>
