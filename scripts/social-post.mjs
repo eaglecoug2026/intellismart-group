@@ -247,8 +247,19 @@ async function postToInstagram(caption) {
     await new Promise((resolve) => setTimeout(resolve, 5000));
   }
 
-  const published = await graph(`${IG_USER_ID}/media_publish`, { creation_id: container.id });
-  return published.id;
+  // Instagram sometimes says the picture is ready and then refuses to publish
+  // it a moment later ("Media ID is not available", code 9007: 12/6 and 12/10).
+  // It is ready shortly after, so try again a few times before giving up.
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const published = await graph(`${IG_USER_ID}/media_publish`, { creation_id: container.id });
+      return published.id;
+    } catch (error) {
+      if (attempt >= 6 || !/code 9007\)/.test(error.message)) throw error;
+      console.log(`Instagram was not ready to publish (try ${attempt}); trying again in 30 seconds.`);
+      await new Promise((resolve) => setTimeout(resolve, 30000));
+    }
+  }
 }
 
 // ----------------------------------------------------------------------- main
