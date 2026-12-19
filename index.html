@@ -209,11 +209,20 @@ CHANGELOG — Soli Deo Website v6
     }
 
     .nav-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
       font-family: 'Instrument Serif', serif;
       font-size: 24px;
       color: var(--text-primary);
       text-decoration: none;
       letter-spacing: -0.02em;
+    }
+
+    .nav-ichthys {
+      display: block;
+      flex: none;
     }
 
     .nav-links {
@@ -1786,7 +1795,7 @@ CHANGELOG — Soli Deo Website v6
 
   <!-- NAV -->
   <nav class="nav">
-    <a href="/" class="nav-logo">Soli Deo</a>
+    <a href="/" class="nav-logo">Soli Deo<svg class="nav-ichthys" width="24" height="14" viewBox="0 0 24 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M1.5 7C7.5 .5 14 .5 22.5 12M1.5 7C7.5 13.5 14 13.5 22.5 2"/></svg></a>
     <div class="nav-links" id="navLinks">
       <a href="/demos/" onclick="closeNav()">Demos</a>
       <a href="#casestudy" onclick="closeNav()">Results</a>
@@ -1803,7 +1812,6 @@ CHANGELOG — Soli Deo Website v6
   <section class="hero">
     <!-- hero graphic removed -->
     <div class="hero-content">
-      <p class="hero-tagline">Excellent work. Glory to God alone.</p>
       <h1 class="display-hero" id="heroTitle">
         <span class="hw">AI</span> <span class="hw">Automation</span> <span class="hw">and</span> <span class="hw">Nearshore</span> <span class="hw">Talent</span><br class="hero-br">
         <span class="hw">That</span> <span class="hw">Cut</span> <span class="hw hw-hl" id="heroUL">Costs</span> <span class="hw">and</span> <span class="hw">Remove</span> <span class="hw">Manual</span> <span class="hw">Work</span>
