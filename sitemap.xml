@@ -37,8 +37,13 @@
   </url>
   <url>
     <loc>https://solideohq.com/blog/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://solideohq.com/blog/sales-quote-automation-faster-fewer-errors/</loc>
+    <lastmod>2026-12-22</lastmod>
+    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://solideohq.com/blog/revenue-recognition-automation-guide/</loc>
