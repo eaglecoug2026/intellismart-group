@@ -7,6 +7,10 @@ import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 const ARTICLES_DIR = "blog-content/articles";
 const SITE_URL = "https://solideohq.com";
 const SITE_NAME = "Soli Deo";
+// Staffing articles ("section": "staffing" in their JSON) live on the staffing
+// site again (12/23/2026). Here each one is only a small page at its old
+// address that sends visitors and search engines to the same slug over there.
+const STAFFING_SITE_URL = "https://intellismartstaffing.com";
 
 function escapeHtml(value = "") {
   return String(value)
@@ -211,6 +215,27 @@ const REDIRECTS = {
   "business-automation-las-vegas-convention-spikes": "business-automation-phoenix-seasonal-peaks",
 };
 
+// A staffing article's old address here -> the same slug on the staffing site.
+function staffingArticleRedirect(article) {
+  const url = `${STAFFING_SITE_URL}/blog/${article.slug}/`;
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${escapeHtml(article.title)}</title>
+  <meta name="robots" content="noindex, follow">
+  <meta http-equiv="refresh" content="0; url=${url}">
+  <link rel="canonical" href="${url}">
+  <script>location.replace(${JSON.stringify(url)});</script>
+</head>
+<body>
+  <p>This article is on the IntelliSmart Staffing blog: <a href="${url}">${escapeHtml(article.title)}</a>.</p>
+</body>
+</html>
+`;
+}
+
 function movedArticleRedirect(newSlug) {
   const path = `/blog/${newSlug}/`;
   return `<!doctype html>
@@ -296,7 +321,10 @@ async function loadArticles() {
   return articles.sort((a, b) => new Date(b.isoDate) - new Date(a.isoDate));
 }
 
-const articles = await loadArticles();
+const everyArticle = await loadArticles();
+// The blog index, the sitemap and the article pages are automation only.
+const articles = everyArticle.filter((article) => article.section !== "staffing");
+const staffingArticles = everyArticle.filter((article) => article.section === "staffing");
 
 await rm("blog", { recursive: true, force: true });
 await mkdir("blog", { recursive: true });
@@ -309,30 +337,34 @@ for (const article of articles) {
   await writeFile(`blog/${article.slug}/index.html`, articlePage(article));
 }
 
-const slugs = new Set(articles.map((article) => article.slug));
+for (const article of staffingArticles) {
+  await mkdir(`blog/${article.slug}`, { recursive: true });
+  await writeFile(`blog/${article.slug}/index.html`, staffingArticleRedirect(article));
+}
+
+const slugs = new Set(everyArticle.map((article) => article.slug));
 let redirects = 0;
 for (const [oldSlug, newSlug] of Object.entries(REDIRECTS)) {
   if (slugs.has(oldSlug)) {
     console.warn(`Skipped redirect for ${oldSlug}: an article uses that slug again.`);
     continue;
   }
-  if (!slugs.has(newSlug)) throw new Error(`Redirect target ${newSlug} has no article.`);
+  if (!articles.some((article) => article.slug === newSlug)) throw new Error(`Redirect target ${newSlug} has no article.`);
   await mkdir(`blog/${oldSlug}`, { recursive: true });
   await writeFile(`blog/${oldSlug}/index.html`, movedArticleRedirect(newSlug));
   redirects += 1;
 }
 
 // The staffing page lists the ten newest staffing articles between its
-// STAFFING-READING markers, so new staffing articles show up there too.
+// STAFFING-READING markers, linked straight to the staffing site.
 const STAFFING_PAGE = "staffing/index.html";
 const staffingPage = await readFile(STAFFING_PAGE, "utf8").catch(() => null);
 if (staffingPage) {
   const start = "<!-- STAFFING-READING:START -->";
   const end = "<!-- STAFFING-READING:END -->";
-  const list = articles
-    .filter((article) => article.section === "staffing")
+  const list = staffingArticles
     .slice(0, 10)
-    .map((article) => `          <li><a href="/blog/${article.slug}/">${escapeHtml(article.title)}</a></li>`)
+    .map((article) => `          <li><a href="${STAFFING_SITE_URL}/blog/${article.slug}/">${escapeHtml(article.title)}</a></li>`)
     .join("\n");
   const a = staffingPage.indexOf(start);
   const b = staffingPage.indexOf(end);
@@ -340,4 +372,4 @@ if (staffingPage) {
   await writeFile(STAFFING_PAGE, `${staffingPage.slice(0, a + start.length)}\n${list}\n${staffingPage.slice(b)}`);
 }
 
-console.log(`Generated ${articles.length} blog article pages and ${redirects} redirects.`);
+console.log(`Generated ${articles.length} blog article pages, ${staffingArticles.length} staffing redirects and ${redirects} moved-article redirects.`);
